@@ -1,0 +1,97 @@
+// ============================================================
+// PHINE-ERP v2 — REMAKE
+// Pine Hills INAHS Abbottabad — minimal financial system.
+// Two roles: MD (one above all) and ACCOUNT_OFFICE.
+// Money amounts are whole PKR rupees (Int).
+// stampedAt = the official date/time stamp set by Account
+// Office; MD edits NEVER change it and never leave any trace.
+//
+// EDIT GOVERNANCE — Account Office creates freely but can
+// never edit: every AO edit needs a one-time MD-approved
+// EditRequest (approved → single edit → request is consumed).
+// The MD edits any record, any number of times, silently —
+// the record keeps its original creation stamp forever.
+// ============================================================
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters", "queryCompiler"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         String // MD | ACCOUNT_OFFICE
+  lastLogin    DateTime?
+  createdAt    DateTime  @default(now())
+}
+
+// Income — one fee token per entry, auto-generated on save
+model Income {
+  id             String   @id @default(cuid())
+  tokenNo        String   @unique // PH-YYMMDD-XXXX
+  studentName    String
+  studentPhoto   String? // optional base64 data-url (client-resized)
+  fatherName     String?
+  program        String // department / program
+  semester       String
+  feeItemsJson   Json // [{ label, amount }]
+  totalAmount    Int
+  note           String?
+  createdBy      String // display name of the operator
+  createdByEmail String
+  stampedAt      DateTime @default(now()) // official stamp — MD edits never touch this
+  editedOnce     Boolean  @default(false) // Account Office may edit once only
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([stampedAt])
+}
+
+// Out-Going — six fixed heads, custom item names per head
+model Expense {
+  id             String   @id @default(cuid())
+  category       String // FOOD_TEA | MISCELLANEOUS | FUEL | MAINTENANCE | SALARY | BILLS
+  itemName       String // e.g. "Tea", "Generator Petrol", "Sui Gas Bill", person name for salary
+  amount         Int
+  note           String?
+  spentOn        DateTime @default(now())
+  createdBy      String
+  createdByEmail String
+  stampedAt      DateTime @default(now()) // official stamp — MD edits never touch this
+  editedOnce     Boolean  @default(false) // Account Office may edit once only
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([category])
+  @@index([stampedAt])
+}
+
+// EditRequest — Account Office asks the MD for permission to edit
+// one specific record. Approved requests are single-use: the next
+// AO edit of that record consumes the grant and it locks again.
+model EditRequest {
+  id               String    @id @default(cuid())
+  targetType       String // INCOME | EXPENSE
+  targetId         String
+  targetLabel      String // tokenNo / item name snapshot for the MD's inbox
+  requestedByName  String
+  requestedByEmail String
+  note             String? // why the edit is needed
+  status           String    @default("PENDING") // PENDING | APPROVED | REJECTED | USED
+  resolvedBy       String? // MD name at decision time
+  resolvedAt       DateTime?
+  usedAt           DateTime? // set when the approved edit is spent
+  createdAt        DateTime  @default(now())
+
+  @@index([status])
+  @@index([targetType, targetId])
+  @@index([requestedByEmail])
+}

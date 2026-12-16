@@ -1,0 +1,17 @@
+skills
+tests
+tool-results
+download
+upload
+examples
+mini-services
+db
+dev.log
+*.tsbuildinfo
+.git
+.env
+.env.local
+.env*.local
+.localpg
+.local-kitty.db
+*.db

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 88" role="img" aria-label="PHINE-ERP">
+  <!-- Mark -->
+  <g transform="translate(8,12)">
+    <path d="M22 5H42L56 13V36L44 57H20L8 36V13Z" fill="none" stroke="#0A0B0D" stroke-width="6" stroke-linejoin="miter"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" fill="#0A0B0D" d="M20 16H39L45 22V34L39 40H30V46L25 41L20 46ZM30 24H36L38 26V30L36 32H30Z"/>
+  </g>
+  <!-- Wordmark — black for print / light surfaces, gold hyphen retained -->
+  <text x="88" y="58" fill="#0A0B0D" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="40" font-weight="800" letter-spacing="-1">PHINE<tspan fill="#F0A500">-</tspan>ERP</text>
+</svg>

@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.open-next/
+.dev.log
+dev.log
+server.log
+*.log
+.vercel
+.wrangler
+/tmp-pdf

@@ -1,0 +1,940 @@
+/* ============================================================
+   PHINE-ERP — TACTICAL MOTION ENGINE
+   Fighter-pilot HUD for /login + the "sky drop" app entrance.
+   All animation is transform/opacity/filter only where possible,
+   and every effect collapses under prefers-reduced-motion.
+   ============================================================ */
+
+/* ---------- shared tokens ---------- */
+:root {
+  --tf-gold: 240, 165, 0;
+  --tf-red: 255, 59, 59;
+  --tf-green: 0, 229, 138;
+  --tf-ink: #05060a;
+  --tf-clip: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+}
+
+/* ============================================================
+   1) LOGIN — COCKPIT SCENE
+   ============================================================ */
+
+.tactical-root {
+  background: var(--tf-ink);
+  color: var(--foreground);
+}
+
+/* --- drone camera feed (real campus under night-vision tint) --- */
+.tf-feed {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+.tf-feed-inner {
+  position: absolute;
+  inset: -3%;
+  transform: translate3d(calc(var(--mx, 0) * 9px), calc(var(--my, 0) * 7px), 0);
+  will-change: transform;
+}
+.tf-feed img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.55) contrast(1.14) brightness(0.5);
+  animation: tf-kenburns 30s ease-in-out infinite alternate;
+}
+@keyframes tf-kenburns {
+  from { transform: scale(1.03) translate3d(0, 0, 0); }
+  to { transform: scale(1.13) translate3d(-1.4%, -1.8%, 0); }
+}
+.tf-feed-tint {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 90% at 50% 10%, rgba(var(--tf-gold), 0.10), transparent 55%),
+    linear-gradient(to top, rgba(5, 6, 10, 0.97) 8%, rgba(5, 6, 10, 0.72) 45%, rgba(5, 6, 10, 0.55) 100%);
+}
+.tf-feed-green {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: color;
+  opacity: 0.5;
+  background: linear-gradient(160deg, rgba(20, 60, 40, 0.8), rgba(60, 50, 10, 0.65));
+  animation: tf-feed-breathe 9s ease-in-out infinite alternate;
+}
+@keyframes tf-feed-breathe {
+  from { opacity: 0.38; }
+  to { opacity: 0.6; }
+}
+.tf-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0 3px,
+    rgba(0, 0, 0, 0.16) 3px 4px
+  );
+  mix-blend-mode: multiply;
+}
+.tf-noise {
+  position: absolute;
+  inset: -40px;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: tf-noise-jump 0.9s steps(4) infinite;
+}
+@keyframes tf-noise-jump {
+  0% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(-14px, 9px, 0); }
+  50% { transform: translate3d(11px, -13px, 0); }
+  75% { transform: translate3d(-7px, -8px, 0); }
+  100% { transform: translate3d(9px, 12px, 0); }
+}
+.tf-sweep-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 24%;
+  background: linear-gradient(to bottom, transparent, rgba(var(--tf-gold), 0.09) 45%, rgba(var(--tf-gold), 0.28) 50%, rgba(var(--tf-gold), 0.09) 55%, transparent);
+  animation: tf-scan-down 7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  mix-blend-mode: screen;
+}
+@keyframes tf-scan-down {
+  0% { transform: translateY(-130%); }
+  100% { transform: translateY(520%); }
+}
+
+/* --- CAM-01 tracking brackets over the feed --- */
+.tf-track {
+  position: absolute;
+  top: 16%;
+  right: 6%;
+  width: min(34vw, 420px);
+  aspect-ratio: 16 / 9.4;
+  pointer-events: none;
+  opacity: 0.85;
+}
+.tf-track i {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid rgba(var(--tf-gold), 0.85);
+  box-shadow: 0 0 12px rgba(var(--tf-gold), 0.25);
+}
+.tf-track i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+.tf-track i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+.tf-track i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+.tf-track i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+.tf-track::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px dashed rgba(var(--tf-gold), 0.22);
+  animation: tf-track-pulse 3.2s ease-in-out infinite;
+}
+@keyframes tf-track-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.85; }
+}
+.tf-track-label {
+  position: absolute;
+  top: -26px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: rgba(var(--tf-gold), 0.9);
+  white-space: nowrap;
+}
+.tf-track-label .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgb(var(--tf-red));
+  box-shadow: 0 0 10px rgba(var(--tf-red), 0.9);
+  animation: tf-blink 1.1s steps(2, start) infinite;
+}
+@keyframes tf-blink {
+  50% { opacity: 0.15; }
+}
+
+/* --- perspective floor grid --- */
+.tf-floor {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  bottom: -6%;
+  height: 46%;
+  z-index: 0;
+  perspective: 560px;
+  pointer-events: none;
+}
+.tf-floor::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: rotateX(64deg);
+  transform-origin: bottom center;
+  background:
+    repeating-linear-gradient(90deg, rgba(var(--tf-gold), 0.16) 0 1px, transparent 1px 84px),
+    repeating-linear-gradient(0deg, rgba(var(--tf-gold), 0.11) 0 1px, transparent 1px 84px);
+  animation: tf-grid-run 2.8s linear infinite;
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent 88%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent 88%);
+}
+@keyframes tf-grid-run {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 0 84px, 0 84px; }
+}
+
+/* --- viewport frame (fixed to the glass, not the page) --- */
+.tf-frame {
+  position: fixed;
+  inset: 10px;
+  z-index: 40;
+  pointer-events: none;
+}
+.tf-frame i {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border: 2px solid rgba(var(--tf-gold), 0.55);
+}
+.tf-frame i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+.tf-frame i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+.tf-frame i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+.tf-frame i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+.tf-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(115% 105% at 50% 45%, transparent 58%, rgba(0, 0, 0, 0.62) 100%);
+}
+
+/* --- top status strip (fixed: always a HUD overlay) --- */
+.tf-topstrip {
+  position: fixed;
+  top: 14px;
+  left: 26px;
+  right: 26px;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: rgba(var(--tf-gold), 0.8);
+}
+.tf-topstrip .tf-rec {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tf-topstrip .tf-rec b {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgb(var(--tf-red));
+  box-shadow: 0 0 10px rgba(var(--tf-red), 0.9);
+  animation: tf-blink 1.2s steps(2, start) infinite;
+}
+.tf-topstrip .tf-strip-cell {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 720px) {
+  .tf-topstrip .tf-hide-sm { display: none; }
+}
+
+/* --- left telemetry tape --- */
+.tf-tape {
+  position: absolute;
+  left: 26px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  width: 132px;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  font-family: var(--font-jetbrains), monospace;
+  pointer-events: none;
+}
+@media (min-width: 1180px) {
+  .tf-tape { display: flex; }
+}
+.tf-tape .row {
+  border: 1px solid rgba(var(--tf-gold), 0.22);
+  border-left: 3px solid rgba(var(--tf-gold), 0.65);
+  background: rgba(5, 8, 12, 0.72);
+  padding: 7px 9px;
+  backdrop-filter: blur(4px);
+}
+.tf-tape .k {
+  display: block;
+  font-size: 8.5px;
+  letter-spacing: 0.22em;
+  color: rgba(var(--tf-gold), 0.75);
+}
+.tf-tape .v {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  color: rgba(255, 244, 214, 0.95);
+  font-variant-numeric: tabular-nums;
+}
+.tf-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 44px;
+  padding: 6px;
+  border: 1px solid rgba(var(--tf-gold), 0.22);
+  background: rgba(5, 8, 12, 0.72);
+}
+.tf-bars i {
+  flex: 1;
+  background: linear-gradient(to top, rgba(var(--tf-gold), 0.15), rgba(var(--tf-gold), 0.95));
+  transform-origin: bottom;
+  animation: tf-bar 1.1s ease-in-out infinite alternate;
+}
+.tf-bars i:nth-child(1) { animation-duration: 0.9s; }
+.tf-bars i:nth-child(2) { animation-duration: 1.25s; animation-delay: 0.15s; }
+.tf-bars i:nth-child(3) { animation-duration: 0.75s; animation-delay: 0.3s; }
+.tf-bars i:nth-child(4) { animation-duration: 1.4s; animation-delay: 0.1s; }
+@keyframes tf-bar {
+  from { transform: scaleY(0.25); }
+  to { transform: scaleY(1); }
+}
+
+/* --- radar module --- */
+.tf-radar {
+  position: absolute;
+  left: 30px;
+  bottom: 30px;
+  z-index: 30;
+  width: 148px;
+  height: 148px;
+  display: none;
+  pointer-events: none;
+}
+@media (min-width: 1180px) {
+  .tf-radar { display: block; }
+}
+.tf-radar .scope {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--tf-gold), 0.4);
+  background:
+    radial-gradient(circle, transparent 62%, rgba(var(--tf-gold), 0.12) 63%, transparent 66%),
+    repeating-radial-gradient(circle, transparent 0 23px, rgba(var(--tf-gold), 0.16) 23px 24px),
+    rgba(4, 8, 7, 0.75);
+  box-shadow: 0 0 30px rgba(var(--tf-gold), 0.12), inset 0 0 24px rgba(var(--tf-gold), 0.08);
+  overflow: hidden;
+}
+.tf-radar .scope::before,
+.tf-radar .scope::after {
+  content: "";
+  position: absolute;
+  background: rgba(var(--tf-gold), 0.28);
+}
+.tf-radar .scope::before { left: 50%; top: 4%; bottom: 4%; width: 1px; }
+.tf-radar .scope::after { top: 50%; left: 4%; right: 4%; height: 1px; }
+.tf-radar .sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: conic-gradient(from 0deg, rgba(var(--tf-green), 0.55), rgba(var(--tf-green), 0.12) 55deg, transparent 70deg);
+  animation: tf-spin 3.6s linear infinite;
+  mix-blend-mode: screen;
+}
+.tf-radar .blip {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgb(var(--tf-green));
+  box-shadow: 0 0 10px rgba(var(--tf-green), 0.9);
+  animation: tf-blip 3.6s ease-out infinite;
+}
+.tf-radar .blip:nth-of-type(1) { top: 30%; left: 62%; }
+.tf-radar .blip:nth-of-type(2) { top: 58%; left: 34%; animation-delay: 1.2s; }
+.tf-radar .blip:nth-of-type(3) { top: 42%; left: 48%; animation-delay: 2.2s; }
+@keyframes tf-blip {
+  0%, 12% { opacity: 0; transform: scale(0.4); }
+  18% { opacity: 1; transform: scale(1.35); }
+  30% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.6); }
+}
+.tf-radar .ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--tf-gold), 0.5);
+  animation: tf-ring-out 3.6s ease-out infinite;
+}
+.tf-radar .ring:nth-of-type(2) { animation-delay: 1.8s; }
+@keyframes tf-ring-out {
+  from { transform: scale(0.55); opacity: 0.9; }
+  to { transform: scale(1.18); opacity: 0; }
+}
+.tf-radar .tag {
+  position: absolute;
+  left: 50%;
+  bottom: -22px;
+  transform: translateX(-50%);
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.22em;
+  color: rgba(var(--tf-gold), 0.7);
+  white-space: nowrap;
+}
+@keyframes tf-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* --- hex rain column --- */
+.tf-rain {
+  position: absolute;
+  right: 30px;
+  top: 84px;
+  bottom: 84px;
+  z-index: 20;
+  width: 86px;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 9.5px;
+  line-height: 1.75;
+  letter-spacing: 0.12em;
+  color: rgba(var(--tf-gold), 0.34);
+  mask-image: linear-gradient(to bottom, transparent, black 18%, black 82%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 18%, black 82%, transparent);
+}
+@media (min-width: 1320px) {
+  .tf-rain { display: block; }
+}
+.tf-rain .col {
+  position: absolute;
+  top: 0;
+  white-space: pre;
+  animation: tf-rain-fall linear infinite;
+}
+@keyframes tf-rain-fall {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(120%); }
+}
+
+/* ============================================================
+   2) LOGIN — TARGETING CARD
+   ============================================================ */
+
+.tf-tilt {
+  transform: perspective(1000px) rotateX(calc(var(--my, 0) * -1.5deg)) rotateY(calc(var(--mx, 0) * 2.2deg));
+  transition: transform 0.18s ease-out;
+  will-change: transform;
+}
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .tf-tilt { transform: none; }
+}
+
+.tf-card {
+  position: relative;
+  clip-path: var(--tf-clip);
+  padding: 1px;
+  background: rgba(var(--tf-gold), 0.3);
+  overflow: hidden;
+}
+.tf-card::before {
+  content: "";
+  position: absolute;
+  inset: -140%;
+  background: conic-gradient(from 0deg, transparent 0 62%, rgba(var(--tf-gold), 0.95) 78%, rgba(255, 230, 160, 0.95) 82%, transparent 94%);
+  animation: tf-spin 4.6s linear infinite;
+}
+.tf-card.is-denied { background: rgba(var(--tf-red), 0.55); }
+.tf-card.is-denied::before { animation-duration: 1.4s; }
+.tf-card.is-granted { background: rgba(var(--tf-green), 0.6); }
+.tf-card.is-granted::before { animation-duration: 1.2s; }
+.tf-card-inner {
+  position: relative;
+  clip-path: var(--tf-clip);
+  background: linear-gradient(158deg, rgba(10, 13, 18, 0.96), rgba(6, 8, 12, 0.97));
+  backdrop-filter: blur(14px);
+}
+.tf-card.is-shake { animation: tf-shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+@keyframes tf-shake {
+  10%, 90% { transform: translateX(-2px) rotate(-0.25deg); }
+  20%, 80% { transform: translateX(4px) rotate(0.35deg); }
+  30%, 50%, 70% { transform: translateX(-7px) rotate(-0.5deg); }
+  40%, 60% { transform: translateX(7px) rotate(0.5deg); }
+}
+
+/* field with HUD focus brackets */
+.tf-field { position: relative; }
+.tf-field .tf-corner {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid transparent;
+  transition: all 0.22s ease;
+  pointer-events: none;
+}
+.tf-field .tf-corner.tl { top: -3px; left: -3px; border-right: 0; border-bottom: 0; }
+.tf-field .tf-corner.br { bottom: -3px; right: -3px; border-left: 0; border-top: 0; }
+.tf-field:focus-within .tf-corner {
+  width: 14px;
+  height: 14px;
+  border-color: rgba(var(--tf-gold), 0.95);
+  filter: drop-shadow(0 0 5px rgba(var(--tf-gold), 0.6));
+}
+.tf-input {
+  height: 42px;
+  width: 100%;
+  border: 1px solid rgba(var(--tf-gold), 0.2);
+  background: rgba(4, 7, 11, 0.78);
+  padding-left: 38px;
+  padding-right: 12px;
+  font-size: 13.5px;
+  color: rgba(255, 248, 230, 0.96);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.tf-input::placeholder { color: rgba(255, 244, 214, 0.28); font-family: var(--font-jetbrains), monospace; font-size: 12px; letter-spacing: 0.06em; }
+.tf-input:focus {
+  border-color: rgba(var(--tf-gold), 0.7);
+  background: rgba(8, 12, 16, 0.9);
+  box-shadow: 0 0 0 3px rgba(var(--tf-gold), 0.12), inset 0 0 18px rgba(var(--tf-gold), 0.05);
+}
+.tf-input[aria-invalid="true"] { border-color: rgba(var(--tf-red), 0.65); box-shadow: 0 0 0 3px rgba(var(--tf-red), 0.12); }
+.tf-label {
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.24em;
+  color: rgba(var(--tf-gold), 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.tf-label .idx { color: rgba(255, 244, 214, 0.3); }
+
+/* ENGAGE button */
+.tf-engage {
+  position: relative;
+  height: 46px;
+  width: 100%;
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  background: linear-gradient(120deg, #f0a500, #ffcf5e 52%, #f0a500);
+  color: #16110a;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.3em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  overflow: hidden;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+.tf-engage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-130%) skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  width: 60%;
+  transition: transform 0.5s ease;
+}
+.tf-engage:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.07); }
+.tf-engage:hover:not(:disabled)::after { transform: translateX(240%) skewX(-18deg); }
+.tf-engage:active:not(:disabled) { transform: translateY(1px) scale(0.99); }
+.tf-engage:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* status console inside card */
+.tf-console {
+  min-height: 38px;
+  border: 1px dashed rgba(var(--tf-gold), 0.22);
+  background: rgba(3, 6, 9, 0.65);
+  padding: 7px 10px;
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  line-height: 1.65;
+  color: rgba(var(--tf-gold), 0.85);
+}
+.tf-console .err { color: rgb(var(--tf-red)); }
+.tf-console .ok { color: rgb(var(--tf-green)); }
+.tf-caret { display: inline-block; width: 7px; height: 11px; background: rgba(var(--tf-gold), 0.9); vertical-align: -1px; animation: tf-blink 0.9s steps(2, start) infinite; }
+
+/* stamp overlays (granted / denied) */
+.tf-stamp {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.tf-stamp .box {
+  border: 2px solid;
+  padding: 8px 22px;
+  font-family: var(--font-jetbrains), monospace;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.34em;
+  background: rgba(4, 6, 10, 0.82);
+  backdrop-filter: blur(6px);
+  animation: tf-stamp-in 0.45s cubic-bezier(0.2, 1.4, 0.3, 1) both;
+}
+.tf-stamp.ok .box { color: rgb(var(--tf-green)); border-color: rgb(var(--tf-green)); box-shadow: 0 0 34px rgba(var(--tf-green), 0.35), inset 0 0 22px rgba(var(--tf-green), 0.12); }
+.tf-stamp.bad .box { color: rgb(var(--tf-red)); border-color: rgb(var(--tf-red)); box-shadow: 0 0 34px rgba(var(--tf-red), 0.35), inset 0 0 22px rgba(var(--tf-red), 0.12); }
+@keyframes tf-stamp-in {
+  from { opacity: 0; transform: scale(1.9) rotate(-7deg); }
+  to { opacity: 1; transform: scale(1) rotate(-2deg); }
+}
+
+/* reticle lock rings on success */
+.tf-lockring {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+.tf-lockring i {
+  position: absolute;
+  border-radius: 999px;
+  border: 1.5px solid rgba(var(--tf-green), 0.8);
+  animation: tf-lock 0.85s cubic-bezier(0.3, 0.9, 0.3, 1) both;
+}
+.tf-lockring i:nth-child(1) { width: 130%; aspect-ratio: 1; }
+.tf-lockring i:nth-child(2) { width: 90%; aspect-ratio: 1; animation-delay: 0.12s; }
+.tf-lockring i:nth-child(3) { width: 52%; aspect-ratio: 1; animation-delay: 0.24s; }
+@keyframes tf-lock {
+  from { transform: scale(2.6); opacity: 0; }
+  55% { opacity: 1; }
+  to { transform: scale(1); opacity: 0; }
+}
+
+/* warp-out of the whole scene on success */
+.tf-scene {
+  transition: transform 0.6s cubic-bezier(0.75, 0, 0.85, 0.4), opacity 0.6s ease, filter 0.6s ease;
+}
+.tf-scene.warp {
+  transform: scale(1.16) translateY(2%);
+  opacity: 0;
+  filter: brightness(1.9) blur(3px);
+}
+.tf-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background: radial-gradient(60% 40% at 50% 50%, rgba(255, 224, 138, 0.5), transparent 70%);
+  opacity: 0;
+}
+.tf-flash.go { animation: tf-flash-go 0.65s ease-out both; }
+@keyframes tf-flash-go {
+  0% { opacity: 0; }
+  35% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ============================================================
+   3) LOGIN — BOOT SEQUENCE
+   ============================================================ */
+
+.tf-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--tf-ink);
+  display: grid;
+  place-items: center;
+  animation: tf-boot-out 0.5s ease-in both;
+}
+.tf-boot.leaving { animation: tf-boot-wipe 0.45s cubic-bezier(0.7, 0, 0.3, 1) both; }
+@keyframes tf-boot-wipe {
+  to { clip-path: circle(0% at 50% 50%); opacity: 0; }
+}
+@keyframes tf-boot-out {
+  from { clip-path: circle(0% at 50% 50%); }
+  to { clip-path: circle(140% at 50% 50%); }
+}
+.tf-boot-rings {
+  position: absolute;
+  width: 560px;
+  height: 560px;
+  pointer-events: none;
+}
+.tf-boot-rings i {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--tf-gold), 0.35);
+  animation: tf-ring-out 2.6s ease-out infinite;
+}
+.tf-boot-rings i:nth-child(2) { animation-delay: 0.9s; }
+.tf-boot-rings i:nth-child(3) { animation-delay: 1.8s; }
+.tf-boot-log {
+  position: relative;
+  width: min(92vw, 560px);
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 11.5px;
+  line-height: 1.9;
+  letter-spacing: 0.08em;
+  color: rgba(var(--tf-gold), 0.92);
+  text-shadow: 0 0 14px rgba(var(--tf-gold), 0.35);
+}
+.tf-boot-log .dim { color: rgba(255, 244, 214, 0.45); }
+.tf-boot-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.tf-boot-brand img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 16px rgba(var(--tf-gold), 0.5));
+  animation: tf-boot-logo 2.2s ease-in-out infinite alternate;
+}
+@keyframes tf-boot-logo {
+  from { filter: drop-shadow(0 0 6px rgba(var(--tf-gold), 0.3)); }
+  to { filter: drop-shadow(0 0 20px rgba(var(--tf-gold), 0.75)); }
+}
+.tf-boot-skip {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  color: rgba(255, 244, 214, 0.35);
+}
+
+/* headline typewriter */
+.tf-typehead {
+  font-size: clamp(1.5rem, 2.4vw, 1.85rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  min-height: 1.3em;
+  color: rgba(255, 248, 230, 0.97);
+}
+.tf-typehead .gold { color: rgb(var(--tf-gold)); }
+
+/* ============================================================
+   4) SKY DROP — APP ENTRANCE ("falling from the sky")
+   ============================================================ */
+
+/* the dive overlay: cloud-streaked freefall + altitude counter */
+.sky-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  overflow: hidden;
+  background:
+    radial-gradient(130% 100% at 50% 0%, rgba(24, 32, 44, 0.96), rgba(5, 6, 10, 0.985) 60%),
+    #05060a;
+  animation: sky-overlay-punch 0.5s ease-in both;
+}
+.sky-overlay.bye {
+  animation: sky-overlay-warp 0.45s cubic-bezier(0.8, 0, 0.9, 0.4) both;
+}
+@keyframes sky-overlay-warp {
+  to { transform: scale(2.1); opacity: 0; filter: blur(6px) brightness(1.8); }
+}
+@keyframes sky-overlay-punch {
+  from { clip-path: inset(50% 0 50% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+.sky-streak {
+  position: absolute;
+  top: -30%;
+  width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(to bottom, transparent, rgba(var(--tf-gold), 0.55), transparent);
+  animation: sky-streak linear infinite;
+}
+@keyframes sky-streak {
+  from { transform: translateY(-40vh) scaleY(0.6); opacity: 0; }
+  12% { opacity: 1; }
+  to { transform: translateY(135vh) scaleY(2.6); opacity: 0; }
+}
+.sky-hud {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.sky-alt {
+  text-align: center;
+  font-family: var(--font-jetbrains), monospace;
+}
+.sky-alt .num {
+  font-size: clamp(2.6rem, 8vw, 5rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: rgba(255, 244, 214, 0.96);
+  text-shadow: 0 0 34px rgba(var(--tf-gold), 0.45);
+}
+.sky-alt .unit { font-size: 11px; letter-spacing: 0.5em; color: rgba(var(--tf-gold), 0.8); }
+.sky-alt .phase {
+  margin-top: 14px;
+  font-size: 10.5px;
+  letter-spacing: 0.3em;
+  color: rgba(var(--tf-gold), 0.9);
+  animation: tf-blink 1s steps(2, start) infinite;
+}
+.sky-reticle {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  opacity: 0.5;
+}
+.sky-reticle i {
+  position: absolute;
+  border: 1px solid rgba(var(--tf-gold), 0.7);
+  border-radius: 999px;
+  inset: 0;
+  animation: tf-ring-out 2.2s ease-out infinite;
+}
+.sky-reticle i:nth-child(2) { animation-delay: 0.7s; }
+.sky-reticle::after {
+  content: "";
+  position: absolute;
+  inset: 45%;
+  border-radius: 999px;
+  background: rgb(var(--tf-gold));
+  box-shadow: 0 0 18px rgba(var(--tf-gold), 0.9);
+}
+
+/* landing regions */
+@keyframes sky-fall {
+  0% { opacity: 0; transform: translate3d(0, -110vh, 0) rotate(-1.2deg); filter: brightness(2.1); }
+  58% { opacity: 1; }
+  78% { transform: translate3d(0, 0, 0) rotate(0deg); filter: brightness(1.35); }
+  88% { transform: translate3d(0, -9px, 0); filter: brightness(1); }
+  100% { transform: none; opacity: 1; filter: none; }
+}
+@keyframes sky-fall-panel {
+  0% { opacity: 0; transform: translate3d(0, -72vh, 0) scale(0.985); filter: brightness(1.9); }
+  55% { opacity: 1; }
+  76% { transform: translate3d(0, 0, 0) scale(1); }
+  86% { transform: translate3d(0, -7px, 0); }
+  92% { box-shadow: 0 0 0 1px rgba(var(--tf-gold), 0.45), 0 14px 44px -10px rgba(var(--tf-gold), 0.4); }
+  100% { transform: none; opacity: 1; filter: none; }
+}
+@keyframes sky-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  30% { transform: translate3d(0, 2px, 0); }
+  60% { transform: translate3d(0, -1px, 0); }
+}
+
+.skydrop header {
+  animation: sky-fall 0.95s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+  animation-delay: 0.95s;
+}
+.skydrop > div > aside,
+.skydrop aside {
+  animation: sky-fall 1s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+  animation-delay: 1.05s;
+}
+.skydrop main {
+  animation: sky-fall 0.9s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+  animation-delay: 1.12s;
+}
+.skydrop footer {
+  animation: sky-fall 0.8s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+  animation-delay: 1.5s;
+}
+/* panels cascade after main lands */
+.skydrop .hud-panel {
+  animation: sky-fall-panel 0.75s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+.skydrop .hud-panel:nth-child(1) { animation-delay: 1.2s; }
+.skydrop .hud-panel:nth-child(2) { animation-delay: 1.26s; }
+.skydrop .hud-panel:nth-child(3) { animation-delay: 1.32s; }
+.skydrop .hud-panel:nth-child(4) { animation-delay: 1.38s; }
+.skydrop .hud-panel:nth-child(5) { animation-delay: 1.44s; }
+.skydrop .hud-panel:nth-child(6) { animation-delay: 1.5s; }
+.skydrop .hud-panel:nth-child(7) { animation-delay: 1.56s; }
+.skydrop .hud-panel:nth-child(8) { animation-delay: 1.62s; }
+.skydrop .hud-panel:nth-child(9) { animation-delay: 1.68s; }
+.skydrop .hud-panel:nth-child(n + 10) { animation-delay: 1.74s; }
+/* touchdown shudder right as the last panels lock */
+.sky-stage.skydrop {
+  animation: sky-shake 0.32s ease-out 2.15s 1 both;
+}
+
+/* systems-nominal stamp */
+.sky-stamp {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 92;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgba(var(--tf-green), 0.55);
+  background: rgba(4, 10, 8, 0.9);
+  padding: 10px 16px;
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  color: rgb(var(--tf-green));
+  box-shadow: 0 8px 34px -8px rgba(0, 0, 0, 0.8), 0 0 24px rgba(var(--tf-green), 0.18);
+  animation: tf-stamp-in 0.4s cubic-bezier(0.2, 1.4, 0.3, 1) both;
+}
+.sky-stamp b { color: rgba(255, 248, 230, 0.92); font-weight: 700; letter-spacing: 0.08em; }
+
+/* ============================================================
+   5) REDUCED MOTION — everything collapses to calm
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .tf-feed img,
+  .tf-feed-green,
+  .tf-noise,
+  .tf-sweep-line,
+  .tf-floor::before,
+  .tf-card::before,
+  .tf-bars i,
+  .tf-radar .sweep,
+  .tf-radar .blip,
+  .tf-radar .ring,
+  .tf-boot-rings i,
+  .tf-track::before,
+  .tf-track-label .dot,
+  .tf-rain .col,
+  .sky-streak,
+  .sky-reticle i,
+  .skydrop header,
+  .skydrop aside,
+  .skydrop main,
+  .skydrop footer,
+  .skydrop .hud-panel,
+  .skydrop .sky-stage {
+    animation: none !important;
+  }
+  .tf-boot { animation: none; }
+  .tf-sweep-line, .tf-noise { display: none; }
+  .sky-overlay { display: none !important; }
+  .skydrop header, .skydrop aside, .skydrop main, .skydrop footer, .skydrop .hud-panel { opacity: 1; transform: none; }
+}

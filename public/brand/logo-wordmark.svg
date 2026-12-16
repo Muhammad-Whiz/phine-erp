@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 88" role="img" aria-label="PHINE-ERP">
+  <defs>
+    <linearGradient id="phineGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC94D"/>
+      <stop offset="1" stop-color="#F0A500"/>
+    </linearGradient>
+  </defs>
+  <!-- Mark -->
+  <g transform="translate(8,12)">
+    <path d="M22 5H42L56 13V36L44 57H20L8 36V13Z" fill="none" stroke="url(#phineGold)" stroke-width="6" stroke-linejoin="miter"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" fill="url(#phineGold)" d="M20 16H39L45 22V34L39 40H30V46L25 41L20 46ZM30 24H36L38 26V30L36 32H30Z"/>
+  </g>
+  <!-- Wordmark -->
+  <text x="88" y="58" fill="#F5F7FA" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="40" font-weight="800" letter-spacing="-1">PHINE<tspan fill="#F0A500">-</tspan>ERP</text>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="PHINE-ERP monogram">
+  <!-- Monochrome white variant for dark surfaces -->
+  <path d="M22 5H42L56 13V36L44 57H20L8 36V13Z" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="miter"/>
+  <path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" d="M20 16H39L45 22V34L39 40H30V46L25 41L20 46ZM30 24H36L38 26V30L36 32H30Z"/>
+</svg>
