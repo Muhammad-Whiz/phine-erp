@@ -10,6 +10,14 @@
 
 </div>
 
+<div align="center">
+
+### Live demo
+
+**[Open the live site here](https://phine-erp-one.vercel.app)**
+
+</div>
+
 ## About
 
 A financial command system for the Pine Hills group: income and expense entry with edit-request approvals, chart of accounts, tax slabs, programs and role-gated access for MD / Accounts Office / Principal. Built as a production ERP on Next.js with Prisma.
